@@ -1,0 +1,84 @@
+<script>
+let nombreSecret;
+let tentatives;
+let historique = [];
+
+const input = document.getElementById("essai");
+const messageBox = document.querySelector(".message-box");
+const historiqueContainer = document.createElement("div");
+
+function initGame() {
+    nombreSecret = Math.floor(Math.random() * 100) + 1;
+    tentatives = 0;
+    historique = [];
+    messageBox.className = "message-box info";
+    messageBox.innerHTML = "<p>Devinez un nombre entre 1 et 100</p>";
+    
+    const oldHistorique = document.querySelector(".historique");
+    if (oldHistorique) oldHistorique.remove();
+}
+
+function verifierNombre(e) {
+    e.preventDefault();
+
+    const valeur = parseInt(input.value);
+    if (isNaN(valeur) || valeur < 1 || valeur > 100) {
+        messageBox.innerHTML = "<p>⚠️ Entrez un nombre valide entre 1 et 100</p>";
+        return;
+    }
+
+    tentatives++;
+    historique.push(valeur);
+
+    if (valeur < nombreSecret) {
+        messageBox.className = "message-box info";
+        messageBox.innerHTML = "<p>📉 C'est plus grand !</p>";
+    } else if (valeur > nombreSecret) {
+        messageBox.className = "message-box info";
+        messageBox.innerHTML = "<p>📈 C'est plus petit !</p>";
+    } else {
+        messageBox.className = "message-box success";
+        messageBox.innerHTML = `<p>🎉 Bravo ! Vous avez trouvé ${nombreSecret} en ${tentatives} tentatives !</p>`;
+        afficherHistorique();
+        ajouterBoutonRestart();
+        return;
+    }
+
+    afficherHistorique();
+    input.value = "";
+    input.focus();
+}
+
+function afficherHistorique() {
+    let ancienneListe = document.querySelector(".historique");
+    if (ancienneListe) ancienneListe.remove();
+
+    const div = document.createElement("div");
+    div.className = "historique";
+
+    let liste = "<h2>📋 Historique :</h2><ol>";
+    historique.forEach(num => {
+        liste += `<li>Essai : <strong>${num}</strong></li>`;
+    });
+    liste += "</ol>";
+    liste += `<p>Nombre de tentatives : <strong>${tentatives}</strong></p>`;
+
+    div.innerHTML = liste;
+    document.querySelector(".wrapper").appendChild(div);
+}
+
+function ajouterBoutonRestart() {
+    const btn = document.createElement("button");
+    btn.textContent = "🔄 Recommencer";
+    btn.style.marginTop = "20px";
+    btn.onclick = function() {
+        btn.remove();
+        initGame();
+    };
+    document.querySelector(".wrapper").appendChild(btn);
+}
+
+document.querySelector(".essai-form").addEventListener("submit", verifierNombre);
+
+initGame();
+</script>
